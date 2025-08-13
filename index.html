@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>时间魔法师</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(to right, #667eea, #764ba2);
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .game-container {
+            width: 100%;
+            max-width: 600px;
+            background: #fff;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            position: relative;
+        }
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #4a2d73;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        .game-button {
+            background: #667eea;
+            color: #fff;
+            padding: 15px 30px;
+            font-size: 1.25rem;
+            font-weight: 700;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px #5364b6;
+            border: none;
+            outline: none;
+        }
+        .game-button:hover {
+            background: #5364b6;
+            transform: translateY(-2px);
+            box-shadow: 0 6px #414e91;
+        }
+        .game-button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px #5364b6;
+        }
+        .game-area {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 20px;
+        }
+        .prompt {
+            font-size: 1.25rem;
+            margin-bottom: 20px;
+            color: #555;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        .problem {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #4a2d73;
+        }
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .input-group input {
+            width: 80px;
+            height: 50px;
+            font-size: 1.5rem;
+            text-align: center;
+            border-radius: 10px;
+            border: 2px solid #ccc;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        .input-group input:focus {
+            border-color: #667eea;
+        }
+        .input-group label {
+            font-size: 1.2rem;
+            color: #666;
+        }
+        .submit-button {
+            background: #10b981;
+            color: #fff;
+            padding: 12px 25px;
+            font-size: 1rem;
+            font-weight: 700;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px #0c9f6d;
+            border: none;
+            outline: none;
+        }
+        .submit-button:hover {
+            background: #0c9f6d;
+            transform: translateY(-2px);
+            box-shadow: 0 6px #097d51;
+        }
+        .submit-button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px #0c9f6d;
+        }
+        .feedback {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-top: 20px;
+            min-height: 30px;
+        }
+        .message-box {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        .message-box-content {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+        .message-box-button {
+            background: #667eea;
+            color: #fff;
+            padding: 8px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            border: none;
+        }
+        .progress-bar-container {
+            width: 80%;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 20px;
+            background-color: #10b981;
+            width: 0;
+            transition: width 0.5s ease-in-out;
+            text-align: center;
+            color: white;
+            font-weight: bold;
+            line-height: 20px;
+        }
+        .back-button {
+            background: #f43f5e;
+            color: #fff;
+            padding: 10px 20px;
+            font-size: 1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            border: none;
+            position: absolute;
+            top: 20px;
+            left: 20px;
+        }
+        .back-button:hover {
+            background: #e11d48;
+        }
+        @media (max-width: 640px) {
+            h1 {
+                font-size: 2rem;
+            }
+            .game-button {
+                font-size: 1rem;
+            }
+            .problem {
+                font-size: 1.2rem;
+            }
+            .input-group input {
+                width: 60px;
+                height: 40px;
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <div id="main-menu">
+        <h1 class="mb-4">时间魔法师</h1>
+        <p class="text-xl text-gray-600 mb-6">欢迎来到时间魔法学院！小魔法师，让我们一起掌握时间的奥秘吧！</p>
+        <div class="button-group">
+            <button class="game-button" onclick="startGame('addition')">加法练习</button>
+            <button class="game-button" onclick="startGame('subtraction')">减法练习</button>
+        </div>
+    </div>
+
+    <div id="game-play" class="game-area">
+        <button class="back-button" onclick="goToMainMenu()">返回主菜单</button>
+        <div class="prompt" id="game-prompt"></div>
+        <div class="problem" id="game-problem"></div>
+        <div class="input-group">
+            <input type="number" id="year-input" placeholder="年">
+            <label>年</label>
+            <input type="number" id="month-input" placeholder="月">
+            <label>月</label>
+        </div>
+        <button class="submit-button" onclick="checkAnswer()">提交</button>
+        <div class="feedback" id="game-feedback"></div>
+        <div class="progress-bar-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+    </div>
+</div>
+
+<div id="message-box" class="message-box">
+    <div id="message-box-content" class="message-box-content"></div>
+    <button class="message-box-button" onclick="hideMessageBox()">好的</button>
+</div>
+
+<script>
+    // Constants and state variables
+    const MONTHS_IN_YEAR = 12;
+    let currentProblem = {};
+    let score = 0;
+    let totalProblems = 10;
+    let problemCounter = 0;
+    let gameMode = '';
+
+    // DOM elements
+    const mainMenu = document.getElementById('main-menu');
+    const gamePlay = document.getElementById('game-play');
+    const gamePrompt = document.getElementById('game-prompt');
+    const gameProblem = document.getElementById('game-problem');
+    const yearInput = document.getElementById('year-input');
+    const monthInput = document.getElementById('month-input');
+    const gameFeedback = document.getElementById('game-feedback');
+    const progressBar = document.getElementById('progressBar');
+    const messageBox = document.getElementById('message-box');
+    const messageBoxContent = document.getElementById('message-box-content');
+
+    // Utility function to show a custom message box
+    function showMessageBox(message) {
+        messageBoxContent.innerText = message;
+        messageBox.style.display = 'flex';
+    }
+
+    // Utility function to hide the custom message box
+    function hideMessageBox() {
+        messageBox.style.display = 'none';
+    }
+
+    // Navigates to the main menu
+    function goToMainMenu() {
+        gamePlay.style.display = 'none';
+        mainMenu.style.display = 'block';
+        // Show all buttons again
+        const buttons = document.querySelectorAll('.button-group button');
+        buttons.forEach(button => button.style.display = 'block');
+    }
+
+    // Starts the game based on the selected mode
+    function startGame(mode) {
+        gameMode = mode;
+        score = 0;
+        problemCounter = 0;
+        updateProgressBar();
+        mainMenu.style.display = 'none';
+        gamePlay.style.display = 'flex';
+        gameFeedback.innerText = '';
+        document.querySelector('.input-group').style.display = 'flex';
+        document.querySelector('.submit-button').style.display = 'block';
+        generateProblem();
+    }
+
+    // Generates a new problem based on the game mode
+    function generateProblem() {
+        if (problemCounter >= totalProblems) {
+            endGame();
+            return;
+        }
+
+        let operation;
+        // The game now only supports addition and subtraction, mixed mode is removed.
+        // The gameMode variable is directly used.
+        if (gameMode === 'addition') {
+            operation = '+';
+        } else {
+            operation = '-';
+        }
+
+        let year1 = Math.floor(Math.random() * 5) + 2; // 2-6 years
+        let month1 = Math.floor(Math.random() * 11) + 1; // 1-11 months
+
+        let year2 = Math.floor(Math.random() * 4) + 1; // 1-5 years
+        let month2 = Math.floor(Math.random() * 11) + 1; // 1-11 months
+
+        let resultYear, resultMonth;
+
+        if (operation === '+') {
+            let totalMonths = month1 + month2;
+            resultYear = year1 + year2 + Math.floor(totalMonths / MONTHS_IN_YEAR);
+            resultMonth = totalMonths % MONTHS_IN_YEAR;
+        } else { // Subtraction
+            // Ensure the first number is larger for subtraction
+            let tempYear1 = year1;
+            let tempMonth1 = month1;
+            let tempYear2 = year2;
+            let tempMonth2 = month2;
+
+            if (tempYear1 * MONTHS_IN_YEAR + tempMonth1 < tempYear2 * MONTHS_IN_YEAR + tempMonth2) {
+                // Swap if first number is smaller
+                [tempYear1, tempYear2] = [tempYear2, tempYear1];
+                [tempMonth1, tempMonth2] = [tempMonth2, tempMonth1];
+            }
+
+            if (tempMonth1 < tempMonth2) {
+                tempYear1--;
+                tempMonth1 += MONTHS_IN_YEAR;
+            }
+            resultYear = tempYear1 - tempYear2;
+            resultMonth = tempMonth1 - tempMonth2;
+
+            year1 = tempYear1;
+            month1 = tempMonth1 - (tempYear1 - year1) * MONTHS_IN_YEAR;
+            year2 = tempYear2;
+            month2 = tempMonth2;
+        }
+        
+        currentProblem = {
+            year1,
+            month1,
+            year2,
+            month2,
+            operation,
+            resultYear,
+            resultMonth
+        };
+
+        // Update the UI
+        gamePrompt.innerText = "小魔法师，请计算这道题：";
+        gameProblem.innerText = `${year1}年${month1}个月 ${operation} ${year2}年${month2}个月 = ?`;
+        yearInput.value = '';
+        monthInput.value = '';
+        yearInput.focus();
+    }
+
+    // Checks the user's answer
+    function checkAnswer() {
+        const userYear = parseInt(yearInput.value, 10);
+        const userMonth = parseInt(monthInput.value, 10);
+
+        if (isNaN(userYear) || isNaN(userMonth)) {
+            gameFeedback.innerText = '请输入有效的数字！';
+            gameFeedback.style.color = '#f43f5e';
+            return;
+        }
+
+        if (userYear === currentProblem.resultYear && userMonth === currentProblem.resultMonth) {
+            gameFeedback.innerText = '恭喜你，回答正确！✨';
+            gameFeedback.style.color = '#10b981';
+            score++;
+            problemCounter++;
+            updateProgressBar();
+            setTimeout(generateProblem, 1500); // Wait for a bit before the next problem
+        } else {
+            gameFeedback.innerText = '回答错误，再试一次吧！🤔';
+            gameFeedback.style.color = '#f43f5e';
+            // Optional: provide a hint here based on the design document
+        }
+    }
+
+    // Updates the progress bar
+    function updateProgressBar() {
+        const progress = (problemCounter / totalProblems) * 100;
+        progressBar.style.width = `${progress}%`;
+        progressBar.innerText = `${problemCounter}/${totalProblems}`;
+    }
+
+    // Ends the game and shows the final score
+    function endGame() {
+        gamePrompt.innerText = '挑战结束！';
+        gameProblem.innerText = '';
+        gameFeedback.style.color = '#4a2d73';
+        gameFeedback.innerText = `你的总分是：${score}/${totalProblems}！`;
+        
+        // Show a final message
+        const finalMessage = score === totalProblems ?
+            `太棒了，你答对了所有题目！你真是一位时间魔法大师！` :
+            `你的得分是 ${score}/${totalProblems}。继续努力，你一定能做得更好！`;
+        showMessageBox(finalMessage);
+        
+        // Hide inputs and button
+        document.querySelector('.input-group').style.display = 'none';
+        document.querySelector('.submit-button').style.display = 'none';
+    }
+
+    // Event listeners
+    window.onload = function() {
+        // Initial setup
+        goToMainMenu();
+    };
+
+</script>
+</body>
+</html>
